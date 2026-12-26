@@ -1,0 +1,51 @@
+name: PDF compare (temporary)
+on:
+  pull_request:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          path: new
+      - uses: actions/checkout@v6
+        with:
+          ref: main
+          path: old
+      - uses: dtolnay/rust-toolchain@stable
+      - run: ls /usr/share/fonts/truetype/liberation | head -20
+      - name: Render with both
+        run: |
+          cat > /tmp/compare.rs <<'R'
+          use markdown_academic::{render_to_pdf, PdfConfig};
+          fn main() {
+              let out = std::env::args().nth(1).unwrap();
+              let paper = std::fs::read_to_string("../WHITEPAPER.mda").unwrap();
+              let readme = std::fs::read_to_string("../README.md").unwrap();
+              let title = PdfConfig { title: Some("T".into()), title_page: true, ..Default::default() };
+              for (name, text, config) in [
+                  ("paper", paper.as_str(), PdfConfig::default()),
+                  ("paper-title", paper.as_str(), title),
+                  ("readme", readme.as_str(), PdfConfig::default()),
+              ] {
+                  match render_to_pdf(text, None, Some(&config)) {
+                      Ok(pdf) => std::fs::write(format!("{out}/{name}.pdf"), pdf).unwrap(),
+                      Err(e) => eprintln!("{out} {name}: {e}"),
+                  }
+              }
+          }
+          R
+          for v in old new; do
+            mkdir -p "$PWD/out/$v"
+            cp /tmp/compare.rs "$v/rust/examples/compare.rs"
+            (cd "$v/rust" && cargo run --example compare --features pdf -- "$GITHUB_WORKSPACE/out/$v")
+          done
+          ls -lR out
+      - uses: actions/upload-artifact@v7
+        with:
+          name: pdfs
+          path: out
+          retention-days: 1
