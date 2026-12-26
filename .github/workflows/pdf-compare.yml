@@ -1,7 +1,7 @@
 name: PDF compare (temporary)
 on:
-  pull_request:
-    branches: [main]
+  push:
+    branches: [claude/pdf-compare]
 permissions:
   contents: read
 jobs:
@@ -44,8 +44,34 @@ jobs:
             (cd "$v/rust" && cargo run --example compare --features pdf -- "$GITHUB_WORKSPACE/out/$v")
           done
           ls -lR out
-      - uses: actions/upload-artifact@v7
-        with:
-          name: pdfs
-          path: out
-          retention-days: 1
+      - name: Compare text positions and pixels
+        run: |
+          sudo apt-get update -q && sudo apt-get install -yq poppler-utils imagemagick >/dev/null
+          cd out
+          for n in paper paper-title readme; do
+            for v in old new; do
+              [ -f $v/$n.pdf ] || continue
+              pdfinfo $v/$n.pdf | grep -E "Pages|Page size|Title|File size"
+              pdffonts $v/$n.pdf
+              pdftotext -bbox $v/$n.pdf $v/$n.html
+              pdftotext -layout $v/$n.pdf $v/$n.txt
+              pdftoppm -r 60 -gray $v/$n.pdf $v/$n
+            done
+            [ -f old/$n.pdf ] || continue
+            echo "== $n text diff"; diff old/$n.txt new/$n.txt | head -60 || true
+            echo "== $n largest word shift in points"
+            python3 - "$n" <<'P'
+          import re,sys
+          n=sys.argv[1]
+          def words(v):
+              t=open(f"{v}/{n}.html").read()
+              return [(float(a),float(b),w) for a,b,w in re.findall(r'<word xMin="([\d.]+)" yMin="([\d.]+)"[^>]*>(.*?)</word>',t)]
+          o,w=words("old"),words("new")
+          print("words",len(o),len(w))
+          same=[(abs(a[0]-b[0]),abs(a[1]-b[1])) for a,b in zip(o,w) if a[2]==b[2]]
+          print("matching",len(same),"max dx",max(s[0] for s in same),"max dy",max(s[1] for s in same))
+          P
+            for f in old/$n-*.pgm; do
+              b=$(basename $f); [ -f new/$b ] && echo "$b $(compare -metric AE -fuzz 25% $f new/$b null: 2>&1)"
+            done
+          done
