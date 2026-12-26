@@ -87,7 +87,7 @@ source (.mda) → parse() → Document → resolve() → ResolvedDocument → re
 3. **`render/`** — converts the `ResolvedDocument` to output:
    - `html.rs` — main HTML renderer
    - `math/` — math backend dispatch (KaTeX placeholder tags, MathJax script tags, or MathML via `latex2mathml`)
-   - `pdf.rs` — PDF output via `genpdf` (feature-gated with `pdf`)
+   - `pdf.rs` — PDF output via `pdf-writer`, with layout in `pdf_layout.rs` (feature-gated with `pdf`)
 
 ### Key types (ast.rs)
 
@@ -107,7 +107,7 @@ source (.mda) → parse() → Document → resolve() → ResolvedDocument → re
 |---------|---------|
 | `wasm` | wasm-bindgen exports in `wasm.rs` |
 | `mathml` | MathML backend via `latex2mathml` |
-| `pdf` | PDF rendering via `genpdf` in `render/pdf.rs` |
+| `pdf` | PDF rendering via `pdf-writer` in `render/pdf.rs` |
 | `editor` | `mda-preview` GUI binary using `eframe`/`egui` |
 
 ## File Extension
