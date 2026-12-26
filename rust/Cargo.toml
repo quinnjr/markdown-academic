@@ -21,8 +21,8 @@ required-features = ["editor"]
 default = []
 wasm = ["wasm-bindgen", "js-sys", "serde_json", "serde-wasm-bindgen", "console_error_panic_hook"]
 mathml = ["latex2mathml"]
-pdf = ["genpdf"]
-editor = ["eframe", "egui_extras", "rfd"]
+pdf = ["pdf-writer", "skrifa"]
+editor = ["eframe", "rfd"]
 
 [dependencies]
 nom = "8"
@@ -38,11 +38,11 @@ serde_json = { version = "1", optional = true }
 serde-wasm-bindgen = { version = "0.6", optional = true }
 console_error_panic_hook = { version = "0.1", optional = true }
 latex2mathml = { version = "0.2", optional = true }
-genpdf = { version = "0.2", optional = true }
+pdf-writer = { version = "0.15", optional = true }
+skrifa = { version = "0.50", optional = true }
 
 # Editor dependencies
 eframe = { version = "0.33", optional = true, default-features = false, features = ["default_fonts", "glow", "persistence", "wayland", "x11"] }
-egui_extras = { version = "0.34", optional = true, features = ["syntect"] }
 rfd = { version = "0.18", optional = true }
 
 [dev-dependencies]

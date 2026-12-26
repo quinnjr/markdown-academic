@@ -123,7 +123,7 @@
 //!
 //! - `mathml`: Enable MathML rendering backend (requires `latex2mathml` crate)
 //! - `wasm`: Enable WebAssembly bindings (requires `wasm-bindgen`)
-//! - `pdf`: Enable PDF output (requires `genpdf` crate)
+//! - `pdf`: Enable PDF output (requires the `pdf-writer` crate)
 
 // Re-export main types and functions for public API
 pub mod ast;

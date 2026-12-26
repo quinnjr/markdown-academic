@@ -5,6 +5,8 @@ pub mod math;
 
 #[cfg(feature = "pdf")]
 pub mod pdf;
+#[cfg(feature = "pdf")]
+mod pdf_layout;
 
 pub use html::{render_html, HtmlConfig};
 pub use math::{MathBackend, MathRenderer};
